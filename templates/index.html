@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Mô phỏng Định lí Giới hạn Trung tâm bằng video, biểu đồ và phân tích số liệu.">
+  <title>Mô phỏng Định lí Giới hạn Trung tâm</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='/css/style.css') }}">
+</head>
+<body>
+
+  <!-- ============ BÌA THIÊN HÀ ============ -->
+  <header class="hero">
+    <canvas id="stars" class="stars" aria-hidden="true"></canvas>
+    <div class="container hero-inner">
+      <div class="badges">
+        <span class="badge">Đại học Sư phạm – Đại học Đà Nẵng</span>
+        <span class="badge">Khoa Toán – Tin</span>
+      </div>
+
+      <p class="eyebrow">LẬP TRÌNH PYTHON NÂNG CAO · ĐỀ TÀI</p>
+      <h1>Định lí Giới hạn Trung tâm</h1>
+      <p class="subtitle">Quan sát phân phối của trung bình mẫu khi cỡ mẫu n tăng dần, qua video mô phỏng, biểu đồ và phân tích số liệu.</p>
+
+      <div class="info-card">
+        <div><span>Sinh viên</span><b>Huỳnh Trần Hiểu Trân</b></div>
+        <div><span>Lớp</span><b>25CKDL</b></div>
+        <div><span>Giảng viên hướng dẫn</span><b>Phan Trần Đức Minh</b></div>
+        <div><span>Thời gian</span><b>17/09/2026</b></div>
+      </div>
+
+      <a class="cta" href="#video">▶ Xem video mô phỏng</a>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ============ VIDEO ============ -->
+    <section id="video" class="section grid-2">
+      <div class="card video-card">
+        <h2>Video mô phỏng</h2>
+        <video controls playsinline preload="metadata"
+               aria-label="Video mô phỏng Định lí Giới hạn Trung tâm">
+          <source src="{{ url_for('static', path='/video/clt_simulation.mp4') }}" type="video/mp4">
+          Trình duyệt của bạn không hỗ trợ video HTML5.
+        </video>
+        <p class="note">Video mô phỏng lấy nhiều mẫu, tính trung bình mỗi mẫu và vẽ histogram các trung bình đó.</p>
+      </div>
+
+      <aside class="card">
+        <h2>Cách quan sát</h2>
+        <ol class="steps">
+          <li><b>So sánh</b> các cỡ mẫu n khác nhau.</li>
+          <li><b>Quan sát</b> histogram của trung bình mẫu thay đổi thế nào.</li>
+          <li><b>Đánh giá</b> xu hướng tiến về dạng chuông (chuẩn) khi n tăng.</li>
+        </ol>
+        <div class="callout">
+          <strong>Gợi ý:</strong> Với n = 1, phân phối vẫn lệch rõ. Với n = 30 hay 100, đường cong gần như trùng với đường chuẩn.
+        </div>
+      </aside>
+    </section>
+
+    <!-- ============ LÝ THUYẾT ============ -->
+    <section class="section">
+      <h2 class="section-title">1. Ý tưởng toán học</h2>
+      <div class="card theory">
+        <p>Giả sử <i>X</i><sub>1</sub>, …, <i>X</i><sub>n</sub> độc lập, cùng phân phối, có kỳ vọng <i>µ</i> và phương sai <i>σ</i>² &lt; ∞. Khi n đủ lớn, đại lượng chuẩn hóa sau tiến về phân phối chuẩn:</p>
+        <div class="formula">
+          <span class="fz">Z<sub>n</sub> = (X̄<sub>n</sub> − µ) / (σ / √n)</span>
+          <span class="arrow">→<sup>d</sup></span>
+          <span class="fz">N(0, 1)</span>
+        </div>
+        <p>Trong video, phân phối gốc là <b>Exponential(1)</b>: rất lệch, không giống chuông. Dù vậy, trung bình của nhiều quan sát lại có dạng gần chuẩn, và điều này là trọng tâm của bài.</p>
+      </div>
+    </section>
+
+    <!-- ============ MÔ PHỎNG TƯƠNG TÁC ============ -->
+    <section class="section">
+      <h2 class="section-title">2. Mô phỏng tương tác</h2>
+      <p class="section-lead">Chọn cỡ mẫu n để xem histogram của Z<sub>n</sub> (5 000 lần lấy mẫu) so với đường chuẩn N(0, 1).</p>
+
+      <div class="picker" id="picker" role="group" aria-label="Chọn cỡ mẫu n"></div>
+
+      <div class="stats" id="stats">
+        <div class="stat"><span>Cỡ mẫu n</span><b id="s-n">–</b></div>
+        <div class="stat"><span>Trung bình các X̄ₙ</span><b id="s-mean">–</b></div>
+        <div class="stat"><span>SD mô phỏng</span><b id="s-sd">–</b></div>
+        <div class="stat"><span>SD lí thuyết 1/√n</span><b id="s-sd-t">–</b></div>
+        <div class="stat"><span>Độ lệch mô phỏng</span><b id="s-skew">–</b></div>
+        <div class="stat"><span>Độ lệch lí thuyết 2/√n</span><b id="s-skew-t">–</b></div>
+        <div class="stat"><span>|Z<sub>n</sub>| ≤ 1,96 (mô phỏng)</span><b id="s-cov">–</b></div>
+        <div class="stat"><span>|Z<sub>n</sub>| ≤ 1,96 (lí thuyết)</span><b>95,0%</b></div>
+      </div>
+
+      <div class="card chart-card">
+        <h3>Histogram của Z<sub>n</sub> so với đường chuẩn</h3>
+        <div class="chart-box"><canvas id="histChart"></canvas></div>
+      </div>
+    </section>
+
+    <!-- ============ PHÂN TÍCH XU HƯỚNG ============ -->
+    <section class="section">
+      <h2 class="section-title">3. Phân tích xu hướng theo n</h2>
+      <p class="section-lead">Hai đại lượng quyết định tốc độ hội tụ: độ phân tán của X̄ₙ và độ lệch của nó.</p>
+
+      <div class="grid-2">
+        <div class="card chart-card">
+          <h3>Độ lệch chuẩn của X̄ₙ giảm theo n</h3>
+          <div class="chart-box"><canvas id="sdChart"></canvas></div>
+          <p class="note">Mô phỏng khớp với lí thuyết σ/√n. Muốn giảm độ lệch một nửa, cần tăng n gấp 4 lần.</p>
+        </div>
+        <div class="card chart-card">
+          <h3>Độ lệch (skewness) của X̄ₙ giảm theo n</h3>
+          <div class="chart-box"><canvas id="skewChart"></canvas></div>
+          <p class="note">Độ lệch giảm theo 2/√n, nên phân phối gốc lệch càng nhiều thì cần n càng lớn.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ BẢNG SỐ LIỆU ============ -->
+    <section class="section">
+      <h2 class="section-title">4. Bảng số liệu tổng hợp</h2>
+      <div class="card table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>n</th>
+              <th>SD mô phỏng</th>
+              <th>SD lí thuyết</th>
+              <th>Độ lệch mô phỏng</th>
+              <th>Độ lệch lí thuyết</th>
+            </tr>
+          </thead>
+          <tbody id="grid-body"></tbody>
+        </table>
+        <p class="note">Mỗi dòng dựa trên 5 000 lần lấy mẫu với hạt giống cố định, nên kết quả tái lập được.</p>
+      </div>
+    </section>
+
+    <!-- ============ PHÂN TÍCH CHI TIẾT ============ -->
+    <section class="section">
+      <h2 class="section-title">5. Phân tích chi tiết</h2>
+      <div class="insights">
+        <article class="card insight">
+          <div class="icon">σ/√n</div>
+          <h3>Độ phân tán giảm theo căn bậc hai</h3>
+          <p>Trung bình mẫu có độ lệch chuẩn bằng σ/√n. Với n = 4 độ lệch còn một nửa, với n = 100 chỉ còn một phần mười so với n = 1. Đây là lí do trung bình mẫu ổn định dần khi thu thập thêm dữ liệu.</p>
+        </article>
+        <article class="card insight">
+          <div class="icon">2/√n</div>
+          <h3>Độ lệch hội tụ chậm</h3>
+          <p>Phân phối Exp(1) có độ lệch bằng 2. Trung bình của n quan sát có độ lệch 2/√n: n = 30 còn khoảng 0,37 và n = 100 còn 0,2. Phân phối càng lệch thì càng cần cỡ mẫu lớn để đường cong thật sự đối xứng.</p>
+        </article>
+        <article class="card insight">
+          <div class="icon">95%</div>
+          <h3>Xấp xỉ chuẩn cho khoảng tin cậy</h3>
+          <p>Vì Z<sub>n</sub> gần chuẩn, khoảng X̄ₙ ± 1,96·σ/√n chứa µ với xác suất khoảng 95%. Bảng trên cho thấy tỉ lệ này gần 95% ngay cả với n nhỏ, do phân phối Exp(1) không quá đuôi dài.</p>
+        </article>
+        <article class="card insight">
+          <div class="icon">30</div>
+          <h3>Quy tắc “n ≥ 30” chỉ là kinh nghiệm</h3>
+          <p>Quy tắc n ≥ 30 thường dùng nhưng không phổ quát. Nếu phân phối gốc lệch mạnh hơn hoặc đuôi dày hơn, cần n lớn hơn. Mô phỏng là cách trực quan để kiểm tra điều đó cho từng tình huống cụ thể.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ KẾT LUẬN ============ -->
+    <section class="section">
+      <h2 class="section-title">6. Kết luận</h2>
+      <div class="card conclusion">
+        <p>Dù phân phối gốc không chuẩn, trung bình của nhiều quan sát độc lập tiến dần về phân phối chuẩn. Tốc độ hội tụ phụ thuộc vào độ lệch của phân phối gốc: độ phân tán giảm theo 1/√n còn độ lệch giảm theo 2/√n. Định lí này là nền tảng cho ước lượng khoảng tin cậy và kiểm định giả thuyết trong thống kê.</p>
+      </div>
+    </section>
+
+    <!-- ============ TÀI LIỆU ============ -->
+    <section class="section">
+      <h2 class="section-title">Tài liệu tham khảo</h2>
+      <div class="card refs">
+        <ul>
+          <li>FastAPI, <i>Templates and Static Files</i>. fastapi.tiangolo.com/advanced/templates</li>
+          <li>Render Docs, <i>Deploy a FastAPI App</i>. render.com/docs/deploy-fastapi</li>
+          <li>MDN Web Docs, <i>The Video Embed element</i>. developer.mozilla.org/docs/Web/HTML/Element/video</li>
+          <li>Chart.js, <i>Documentation</i>. chartjs.org/docs</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p><b>Huỳnh Trần Hiểu Trân</b> · Lớp 25CKDL · GVHD: Phan Trần Đức Minh</p>
+      <p>Khoa Toán – Tin, Trường Đại học Sư phạm – Đại học Đà Nẵng · 17/09/2026</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="{{ url_for('static', path='/js/app.js') }}"></script>
+</body>
+</html>
